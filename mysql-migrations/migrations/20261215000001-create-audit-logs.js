@@ -4,6 +4,12 @@
  * Complements auth_audit_logs (authentication/security events) with business,
  * administrative, API, AI-agent, and MCP activity.
  *
+ * module identifies the portfolio/application section (ARTICLES, EXPERIENCES,
+ * PROJECTS, SKILLS, CATEGORIES, TAGS, SERIES, AUTH, USERS, SYSTEM, etc.).
+ * resource_type identifies the entity within that module (ARTICLE, EXPERIENCE).
+ * action identifies the operation (CREATED, UPDATED, DELETED, PUBLISHED,
+ * UNPUBLISHED, LOGIN, LOGOUT, EXECUTED, etc.).
+ *
  * actor_type values: HUMAN, AI_AGENT, MCP_CLIENT, SERVICE, SYSTEM, API_CLIENT.
  * source values: ADMIN_UI, API, MCP, BACKGROUND_JOB, WEBHOOK, INTERNAL.
  * outcome values: SUCCESS, FAILURE, DENIED.
@@ -22,6 +28,7 @@ module.exports = {
       CREATE TABLE audit_logs (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 
+        module VARCHAR(64) NOT NULL,
         actor_type VARCHAR(32) NOT NULL,
         actor_id VARCHAR(191) NULL,
         actor_name VARCHAR(191) NULL,
@@ -64,6 +71,9 @@ module.exports = {
 
         PRIMARY KEY (id),
 
+        KEY idx_audit_module_created (module, created_at),
+        KEY idx_audit_module_action_created (module, action, created_at),
+        KEY idx_audit_module_resource_created (module, resource_type, resource_id, created_at),
         KEY idx_audit_resource_created (resource_type, resource_id, created_at),
         KEY idx_audit_actor_created (actor_type, actor_id, created_at),
         KEY idx_audit_action_created (action, created_at),
